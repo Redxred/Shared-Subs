@@ -7,7 +7,10 @@ export async function loginAction(_prevState: { error?: string } | undefined, fo
   const password = String(formData.get("password") || "");
   const expected = process.env.ADMIN_PASSWORD || "";
 
-  if (!expected || password !== expected) {
+  if (!expected) {
+    return { error: "Server misconfigured: ADMIN_PASSWORD is not set in this environment." };
+  }
+  if (password !== expected) {
     return { error: "Incorrect password. Try again." };
   }
 
