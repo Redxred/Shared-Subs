@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b0c14;
+  --surface: #12131e;
+  --surface-2: #191b2a;
+  --border: #262939;
+  --foreground: #eef0fb;
+  --muted: #8b8fa8;
+  --accent-1: #8b5cf6; /* violet */
+  --accent-2: #d946ef; /* fuchsia */
+  --accent-3: #22d3ee; /* cyan */
+  --accent-good: #34d399; /* emerald */
+  --accent-warn: #fbbf24; /* amber */
+  --accent-bad: #fb7185; /* rose */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-accent-good: var(--accent-good);
+  --color-accent-warn: var(--accent-warn);
+  --color-accent-bad: var(--accent-bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, rgba(217, 70, 239, 0.12), transparent 55%),
+    radial-gradient(800px 500px at 50% 100%, rgba(34, 211, 238, 0.08), transparent 55%),
+    var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 999px;
+  border: 2px solid var(--background);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-glow {
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.25), 0 8px 30px -8px rgba(139, 92, 246, 0.45);
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.35s ease both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}

@@ -1,0 +1,123 @@
+// Shared Subscription Tracker — data model
+// SQLite for local dev. Swap datasource url to Postgres (Neon/Supabase) for prod.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// NOTE: SQLite has no native enum type, so "status"-style fields below are
+// plain strings constrained at the application layer (see src/lib/constants.ts).
+
+model Subscription {
+  id              String   @id @default(cuid())
+  name            String
+  provider        String?
+  logoUrl         String?
+  fullPrice       Float
+  currency        String   @default("BDT")
+  billingCycle    String   @default("MONTHLY") // MONTHLY | YEARLY
+  maxSeats        Int      @default(1)
+  nextBillingDate DateTime
+  accountEmail    String?
+  status          String   @default("ACTIVE") // ACTIVE | PAUSED | CANCELLED
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  seats        Seat[]
+  cycles       BillingCycle[]
+  activityLogs ActivityLog[]
+}
+
+model Member {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?
+  phone      String? // full number w/ country code, for wa.me links
+  joinedDate DateTime @default(now())
+  notes      String?
+  token      String   @unique @default(cuid()) // magic-link id for /m/[token]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  seats        Seat[]
+  payments     Payment[]
+  activityLogs ActivityLog[]
+}
+
+model Seat {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  memberId       String
+  shareAmount    Float
+  status         String   @default("ACTIVE") // ACTIVE | REMOVED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, memberId])
+}
+
+model BillingCycle {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  cycleDate      DateTime // due date this cycle covers
+  totalAmount    Float
+  createdAt      DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+
+  @@unique([subscriptionId, cycleDate])
+}
+
+model Payment {
+  id               String    @id @default(cuid())
+  billingCycleId   String
+  memberId         String
+  amount           Float
+  paid             Boolean   @default(false)
+  paidDate         DateTime?
+  methodNote       String?
+  memberMarkedPaid Boolean   @default(false) // self-reported by member, pending admin confirmation
+
+  billingCycle BillingCycle @relation(fields: [billingCycleId], references: [id], onDelete: Cascade)
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([billingCycleId, memberId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String // RENEWAL_UPCOMING | PAYMENT_OVERDUE | PRICE_CHANGE | MEMBER_MARKED_PAID | GENERAL
+  title     String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AppSettings {
+  id                 String @id @default("singleton")
+  renewalWindowDays  Int    @default(7)
+  defaultCurrency    String @default("BDT")
+}
+
+model ActivityLog {
+  id             String   @id @default(cuid())
+  subscriptionId String?
+  memberId       String?
+  action         String
+  detail         String?
+  createdAt      DateTime @default(now())
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  member       Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
+}
