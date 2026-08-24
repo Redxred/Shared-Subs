@@ -6,6 +6,9 @@ import { MemberMarkPaidButton } from "@/components/members/MemberMarkPaidButton"
 import { prisma } from "@/lib/prisma";
 import { formatMoney, formatDate, relativeDueLabel } from "@/lib/format";
 
+// Live payment status, never prerender/cache this per-member page.
+export const dynamic = "force-dynamic";
+
 export default async function MemberViewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 

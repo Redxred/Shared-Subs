@@ -1,5 +1,5 @@
 // Shared Subscription Tracker — data model
-// SQLite for local dev. Swap datasource url to Postgres (Neon/Supabase) for prod.
+// Postgres (Neon/Supabase/Vercel Postgres) via DATABASE_URL — works locally and on Vercel.
 
 generator client {
   provider = "prisma-client"
@@ -7,11 +7,11 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
-// NOTE: SQLite has no native enum type, so "status"-style fields below are
-// plain strings constrained at the application layer (see src/lib/constants.ts).
+// NOTE: "status"-style fields below are plain strings (not native enums) constrained
+// at the application layer (see src/lib/constants.ts) to keep the schema simple.
 
 model Subscription {
   id              String   @id @default(cuid())
